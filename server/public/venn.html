@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14241f">
+<meta name="description" content="Poker med venner og familie – bare med telefonen. Del en lenke, og spill om poeng, aldri penger.">
+<title>Vennebord – poker med venner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+<style>
+:root { --bg: #14241f; --bg2: #1c3029; --filt: #0f5a49; --linje: #2f4a41; --tekst: #f3efe4; --dempet: #a9bdb4; --gull: #f2c14e; --rod: #e0553f; --gronn: #7dd38b; --papir: #f7f0e1; --blekk: #1d1a16; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+html, body { margin: 0; }
+body { font: 17px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tekst); background: radial-gradient(120% 80% at 50% 0%, #1f3a32, var(--bg) 70%) no-repeat; min-height: 100vh; padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 150px); }
+h1 { font: 700 34px/1.1 Rockwell, Georgia, serif; color: var(--gull); margin: 18px 0 6px; }
+h2 { font: 700 22px/1.2 Rockwell, Georgia, serif; margin: 0 0 8px; }
+a { color: var(--gull); }
+.innhold { max-width: 560px; margin: 0 auto; }
+.boks { background: var(--bg2); border: 1px solid var(--linje); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.dempet { color: var(--dempet); }
+.liten { font-size: 14px; }
+.midt { text-align: center; }
+.feil { color: #ff8a78; font-weight: 700; }
+.gull { color: var(--gull); }
+label.felt { display: grid; gap: 6px; margin-bottom: 12px; font-weight: 700; }
+input[type=text] { width: 100%; min-height: 52px; border-radius: 12px; border: 1px solid var(--linje); background: #10201b; color: var(--tekst); padding: 10px 14px; font: inherit; font-size: 19px; }
+.valg { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.valg button { min-height: 42px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--linje); background: #10201b; color: var(--tekst); font: inherit; font-size: 16px; cursor: pointer; }
+.valg button.valgt { background: var(--gull); color: #2a2000; border-color: var(--gull); font-weight: 700; }
+.valg button:disabled { opacity: .5; cursor: default; }
+.sjekk { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 14px; font-size: 16px; }
+.sjekk input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--gull); }
+.knapp { min-height: 52px; border-radius: 14px; border: 1px solid var(--linje); background: var(--bg2); color: var(--tekst); font: inherit; font-weight: 700; font-size: 17px; padding: 8px 14px; cursor: pointer; }
+.knapp.pri { background: var(--gull); color: #2a2000; border-color: var(--gull); }
+.knapp.rod { background: #5a2420; border-color: var(--rod); }
+.knapp.full { width: 100%; }
+.knapp.liten-knapp { min-height: 38px; font-size: 14px; padding: 4px 10px; }
+.knapp:disabled { opacity: .45; cursor: default; }
+.rad { display: flex; gap: 8px; align-items: center; }
+.rad > * { flex: 1; }
+.lenke { font: 700 17px/1.3 ui-monospace, Consolas, monospace; word-break: break-all; background: #10201b; border-radius: 10px; padding: 10px; margin: 8px 0; user-select: all; }
+.kode { font: 800 40px/1 ui-monospace, Consolas, monospace; letter-spacing: 8px; color: var(--gull); }
+.liste { list-style: none; margin: 0; padding: 0; }
+.liste li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linje); }
+.liste li .navn { flex: 1; font-weight: 700; }
+.prikk { width: 10px; height: 10px; border-radius: 50%; background: var(--gronn); flex: none; }
+.prikk.av { background: #6b6b6b; }
+.x { background: none; border: 0; color: var(--dempet); font-size: 22px; cursor: pointer; padding: 0 6px; }
+
+/* Bordet */
+.topp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 0 8px; font-size: 14px; color: var(--dempet); }
+.topp b { color: var(--tekst); }
+.merke { border: 1px solid var(--linje); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.seter { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.sete { background: var(--bg2); border: 2px solid var(--linje); border-radius: 12px; padding: 6px 8px; text-align: center; position: relative; min-height: 96px; }
+.sete.tur { border-color: var(--gull); box-shadow: 0 0 0 3px rgba(242,193,78,.25); }
+.sete.foldet, .sete.ute { opacity: .45; }
+.sete .n { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sete .s { color: var(--gull); font-weight: 800; }
+.sete .st { font-size: 12px; color: var(--dempet); min-height: 15px; }
+.sete .innsats { position: absolute; top: -9px; right: -4px; background: var(--filt); border: 1px solid var(--gull); color: var(--gull); border-radius: 999px; font-size: 12px; font-weight: 800; padding: 0 7px; }
+.sete .knappen { position: absolute; top: -9px; left: -4px; background: var(--papir); color: var(--blekk); border-radius: 50%; width: 22px; height: 22px; font-size: 12px; font-weight: 900; display: grid; place-items: center; }
+.sete .smaakort { display: flex; justify-content: center; gap: 2px; margin: 3px 0; min-height: 34px; }
+.sete .klokke { height: 4px; border-radius: 3px; background: var(--linje); overflow: hidden; margin-top: 3px; }
+.sete .klokke > div { height: 100%; background: var(--gull); }
+.filt { background: radial-gradient(circle at 50% 40%, #157a63, var(--filt) 70%); border: 6px solid #0a3a30; border-radius: 80px; padding: 14px 10px 16px; text-align: center; margin-bottom: 12px; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+.filt .pott { font: 700 24px/1.1 Rockwell, Georgia, serif; color: var(--gull); }
+.bordkort { display: flex; justify-content: center; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+.utfall { margin-top: 10px; font-weight: 800; color: var(--gull); }
+.pkort { display: inline-grid; place-items: center; align-content: center; width: 44px; height: 62px; border-radius: 7px; background: var(--papir); color: var(--blekk); font-weight: 900; box-shadow: 0 3px 8px rgba(0,0,0,.35); line-height: 1; }
+.pkort b { font-size: 19px; } .pkort i { font-style: normal; font-size: 19px; }
+.pkort.rod { color: #c62828; }
+.pkort.mini { width: 24px; height: 34px; border-radius: 4px; } .pkort.mini b, .pkort.mini i { font-size: 11px; }
+.pkort.stor { width: 92px; height: 128px; border-radius: 12px; } .pkort.stor b, .pkort.stor i { font-size: 40px; }
+.pkort.bak { background: linear-gradient(135deg, #8e2a2a, #5a1717); border: 2px solid var(--papir); }
+.pkort.tom { background: transparent; border: 2px dashed rgba(255,255,255,.25); box-shadow: none; }
+.mine { display: flex; justify-content: center; gap: 10px; margin: 4px 0; }
+.mine.foldet { opacity: .4; }
+.minhand { text-align: center; font-weight: 800; font-size: 19px; min-height: 26px; }
+.glass { height: 10px; border-radius: 6px; background: var(--linje); overflow: hidden; margin: 6px 0 10px; }
+.glass > div { height: 100%; background: var(--gull); transition: width .5s linear; }
+.logg { font-size: 14px; color: var(--dempet); }
+.logg div:first-child { color: var(--tekst); font-size: 15px; }
+.bunn { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(env(safe-area-inset-bottom) + 10px); background: rgba(20,36,31,.97); border-top: 1px solid var(--linje); z-index: 5; display: grid; gap: 8px; }
+.bunn > * { max-width: 560px; width: 100%; margin: 0 auto; }
+.handlinger { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+.handlinger .knapp { min-height: 58px; font-size: 18px; }
+.hoyne input { width: 100%; accent-color: var(--gull); }
+.raske { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+.raske button { min-height: 40px; border-radius: 10px; border: 1px solid var(--linje); background: var(--bg2); color: var(--tekst); font: inherit; font-size: 15px; cursor: pointer; }
+.banner { background: #4a3a12; border: 1px solid var(--gull); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; text-align: center; }
+.toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: #3a1a17; border: 1px solid var(--rod); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 20; max-width: 90vw; display: none; }
+.toast.vis { display: block; }
+.status { position: fixed; top: 8px; right: 10px; font-size: 12px; color: var(--dempet); z-index: 6; }
+</style>
+</head>
+<body>
+<div class="innhold" id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="status" id="status"></div>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const les = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const skriv = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const vibrer = (m) => { try { navigator.vibrate && navigator.vibrate(m); } catch {} };
+const PFARGER = { c: '♣', d: '♦', h: '♥', s: '♠' };
+const ORD = { fold: 'kaster', check: 'sjekker', call: 'syner', bet: 'byr', raise: 'høyner til', allin: 'går all in' };
+const TEMPO = { rask: 'Rask (5 min)', vanlig: 'Vanlig (10 min)', rolig: 'Rolig (15 min)' };
+
+const sti = location.pathname.match(/^\/v\/([A-Za-z]{4})\/?$/);
+let kode = sti ? sti[1].toUpperCase() : null;
+let nokkel = kode ? les('venn:' + kode) : null;
+let ws = null, bord = null, T = null, offset = 0, feil = '', info = null, forsok = 0, stoppet = false;
+const logg = [];
+let utfall = null;
+const lokalt = { skjema: {}, hoyne: null, hoyneNokkel: '', tur: '', lagValg: { stakk: 1500, tempo: 'vanlig', tenketid: 30 }, sistNivaa: null };
+
+let toastTimer = null;
+function toast(t) {
+  $('#toast').textContent = t;
+  $('#toast').classList.add('vis');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('vis'), 3500);
+}
+
+async function api(metode, sti, body) {
+  try {
+    const r = await fetch(sti, { method: metode, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    return r.ok ? j : { feil: j.message || 'Noe gikk galt.' };
+  } catch { return { feil: 'Får ikke kontakt med serveren.' }; }
+}
+
+const send = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); else toast('Mistet kontakten – kobler til igjen …'); };
+
+// ---------- Skjermlås: hold skjermen våken mens man spiller ----------
+let laas = null;
+async function holdVaaken() {
+  try { if ('wakeLock' in navigator && !laas && document.visibilityState === 'visible') { laas = await navigator.wakeLock.request('screen'); laas.addEventListener('release', () => { laas = null; }); } } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (bord && bord.status === 'spill') holdVaaken();
+  if (nokkel && (!ws || ws.readyState > 1) && !stoppet) koble();
+});
+
+// ---------- Kort og hjelpere ----------
+function kort(k, klasse = '') {
+  if (k === '??') return `<span class="pkort bak ${klasse}"></span>`;
+  if (!k) return `<span class="pkort tom ${klasse}"></span>`;
+  const rod = k[1] === 'h' || k[1] === 'd';
+  return `<span class="pkort ${rod ? 'rod' : ''} ${klasse}"><b>${k[0] === 'T' ? '10' : esc(k[0])}</b><i>${PFARGER[k[1]] || ''}</i></span>`;
+}
+const kortTekst = (k) => (k[0] === 'T' ? '10' : k[0]) + (PFARGER[k[1]] || '');
+const navnPaaSete = (seat) => (T?.seats?.[seat]?.name) || `Sete ${seat + 1}`;
+const naa = () => Date.now() + offset;
+const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const delLenke = () => `${location.origin}/v/${kode}`;
+
+function leggILogg(tekst) {
+  logg.unshift(tekst);
+  if (logg.length > 8) logg.pop();
+}
+
+// ---------- Tegning ----------
+function tegn() {
+  const gammel = document.querySelector('.bunn');
+  if (gammel) gammel.remove();
+  const app = $('#app');
+  if (!kode) { app.innerHTML = lagSkjema(); return; }
+  if (!nokkel) { app.innerHTML = bliMedSkjema(); return; }
+  if (!bord) { app.innerHTML = `<h1>🃏 Vennebord</h1><p class="dempet">Kobler til bordet …</p>`; return; }
+  if (bord.status === 'lobby') app.innerHTML = lobby();
+  else if (bord.status === 'ferdig') app.innerHTML = ferdig();
+  else app.innerHTML = spill();
+}
+
+function valgKnapper(navn, verdier, valgt, tekst = (v) => v, deaktiv = false) {
+  return `<div class="valg">${verdier.map((v) => `<button type="button" data-a="valg" data-felt="${navn}" data-v="${v}" class="${String(v) === String(valgt) ? 'valgt' : ''}"${deaktiv ? ' disabled' : ''}>${esc(tekst(v))}</button>`).join('')}</div>`;
+}
+
+function lagSkjema() {
+  const v = lokalt.lagValg;
+  return `<h1>🃏 Vennebord</h1>
+    <p>Poker med venner og familie – bare med telefonen. Lag et bord, del lenken, og spill hjemmefra. Om poeng, aldri penger.</p>
+    <form class="boks" id="lag">
+      <label class="felt">Ditt navn<input type="text" id="vertNavn" maxlength="16" value="${esc(lokalt.skjema.vertNavn ?? les('venn-navn') ?? '')}" autocomplete="nickname" required></label>
+      <label class="felt">Navn på bordet <span class="dempet liten">(valgfritt)</span><input type="text" id="bordNavn" maxlength="40" placeholder="Fredagspoker" value="${esc(lokalt.skjema.bordNavn ?? '')}"></label>
+      <b>Sjetonger i start</b>${valgKnapper('stakk', [1000, 1500, 3000], v.stakk, (x) => x.toLocaleString('no'))}
+      <b>Blindene øker</b>${valgKnapper('tempo', ['rask', 'vanlig', 'rolig'], v.tempo, (x) => TEMPO[x])}
+      <b>Tenketid</b>${valgKnapper('tenketid', [20, 30, 60], v.tenketid, (x) => `${x} s`)}
+      <label class="sjekk"><input type="checkbox" id="alder16"${lokalt.skjema.alder16 ? ' checked' : ''}> <span>Alle som skal spille, er <b>16 år eller eldre</b>. Det spilles bare om poeng – aldri om penger.</span></label>
+      ${feil ? `<p class="feil">${esc(feil)}</p>` : ''}
+      <button class="knapp pri full" type="submit">Lag bord</button>
+    </form>
+    <p class="dempet liten midt">Ingen innlogging. Bordet og alt som skjer ved det slettes etter noen timer uten aktivitet.</p>`;
+}
+
+function bliMedSkjema() {
+  if (info && info.feil) {
+    return `<h1>🃏 Vennebord</h1><div class="boks"><p class="feil">${esc(info.feil)}</p><a class="knapp pri" style="display:inline-grid;place-items:center" href="/">Lag et nytt bord</a></div>`;
+  }
+  return `<h1>🃏 ${esc(info?.navn || 'Vennebord')}</h1>
+    <p>Du er invitert til et pokerbord${info ? ` – ${info.antall} er med` : ''}${info?.status === 'spill' ? '. Spillet er i gang: du ser på og er med fra neste runde' : ''}.</p>
+    ${info?.fullt ? '<p class="feil">Bordet er fullt.</p>' : ''}
+    <form class="boks" id="bliMed">
+      <label class="felt">Ditt navn<input type="text" id="navn" maxlength="16" value="${esc(lokalt.skjema.navn ?? les('venn-navn') ?? '')}" autocomplete="nickname" required></label>
+      <label class="sjekk"><input type="checkbox" id="alder16"> <span>Jeg er <b>16 år eller eldre</b>. Det spilles bare om poeng – aldri om penger.</span></label>
+      ${feil ? `<p class="feil">${esc(feil)}</p>` : ''}
+      <button class="knapp pri full" type="submit"${info?.fullt ? ' disabled' : ''}>Bli med</button>
+    </form>`;
+}
+
+function lobby() {
+  const b = bord, vert = b.meg?.vert;
+  const t = b.innstillinger;
+  const vertNavn = (b.spillere.find((s) => s.vert) || {}).navn || 'verten';
+  let h = `<h1>🃏 ${esc(b.navn)}</h1>`;
+  if (b.resultat && b.runde > 1) h += `<p class="dempet">Runde ${b.runde}. Forrige vinner: <b>${esc(b.resultat[0]?.navn)}</b> 🏆</p>`;
+  h += `<div class="boks midt"><div class="dempet liten">Inviter med denne lenken</div><div class="lenke">${esc(delLenke())}</div>
+    <div class="rad">${navigator.share ? '<button class="knapp pri" data-a="del">Del lenken</button>' : ''}<button class="knapp" data-a="kopier">Kopier</button></div>
+    <div class="dempet liten" style="margin-top:8px">Bordkode: <b class="gull">${esc(b.kode)}</b></div></div>`;
+  h += `<div class="boks"><h2>Ved bordet (${b.spillere.length} av ${b.maks})</h2><ul class="liste">${b.spillere.map((s) => `<li>
+      <span class="prikk${s.tilkoblet ? '' : ' av'}"></span><span class="navn">${esc(s.navn)}${s.nr === b.meg?.nr ? ' (deg)' : ''}</span>
+      <span class="dempet liten">${s.vert ? '👑 vert' : s.bot ? '🤖' : ''}</span>
+      ${vert && !s.vert ? `<button class="x" data-a="fjern" data-nr="${s.nr}" aria-label="Fjern">✕</button>` : ''}</li>`).join('')}</ul>
+    ${vert && b.spillere.length < b.maks ? '<button class="knapp liten-knapp" style="margin-top:10px" data-a="bot">+ Datamaskinspiller</button>' : ''}</div>`;
+  h += `<div class="boks"><h2>Innstillinger</h2>
+    <b>Sjetonger i start</b>${valgKnapper('stakk', b.valg.stakk, t.stakk, (x) => x.toLocaleString('no'), !vert)}
+    <b>Blindene øker</b>${valgKnapper('tempo', b.valg.tempo, t.tempo, (x) => TEMPO[x], !vert)}
+    <b>Tenketid</b>${valgKnapper('tenketid', b.valg.tenketid, t.tenketid, (x) => `${x} s`, !vert)}</div>`;
+  if (vert) {
+    h += `<label class="sjekk"><input type="checkbox" id="startAlder"${lokalt.startAlder ? ' checked' : ''}> <span>Alle ved bordet er <b>16 år eller eldre</b>.</span></label>`;
+    bunn(`<button class="knapp pri full" data-a="start"${b.spillere.length < 2 ? ' disabled' : ''}>${b.spillere.length < 2 ? 'Venter på flere spillere …' : `Start (${b.spillere.length} spillere)`}</button>`);
+  } else {
+    h += `<p class="midt dempet">Venter på at ${esc(vertNavn)} starter spillet …</p>`;
+    h += `<p class="midt"><button class="knapp liten-knapp" data-a="forlat">Forlat bordet</button></p>`;
+  }
+  return h;
+}
+
+function ferdig() {
+  const b = bord, r = b.resultat || [];
+  const meg = r.find((x) => x.nr === b.meg?.nr);
+  let h = `<h1>🃏 ${esc(b.navn)}</h1><div class="boks midt">
+    <div style="font-size:56px">${['🥇', '🥈', '🥉'][(meg?.plass || 9) - 1] || '🃏'}</div>
+    <h2>${meg ? `Du ble nr. ${meg.plass}` : 'Runden er ferdig'}</h2>
+    ${r.map((x) => `<div style="font-size:${x.plass === 1 ? 21 : 17}px">${x.plass}. ${esc(x.navn)}${x.stakk ? ` – <b>${x.stakk}</b>` : ''}</div>`).join('')}
+    <p class="dempet liten">${b.avsluttetTidlig ? 'Verten avsluttet – plassering etter stakken. ' : ''}Bare poeng – ingen penger.</p></div>`;
+  if (b.meg?.vert) bunn(`<button class="knapp pri full" data-a="nyRunde">Ny runde med samme bord</button>`);
+  else h += `<p class="midt dempet">Verten kan starte en ny runde.</p>`;
+  return h;
+}
+
+function spill() {
+  if (!T) return `<h1>🃏 ${esc(bord.navn)}</h1><p class="dempet">Deler ut …</p>`;
+  const h = T.hand, lvl = T.level;
+  const minSete = T.mySeat;
+  const hp = (seat) => h?.players.find((p) => p.seat === seat);
+  const meg = minSete != null ? hp(minSete) : null;
+  let html = `<div class="topp"><b>${esc(bord.navn)}</b>`;
+  if (lvl) html += `<span class="merke">Blinds ${lvl.sb}/${lvl.bb}${lvl.ante ? ` · ante ${lvl.ante}` : ''}</span>`;
+  if (T.nesteNivaa) html += `<span class="merke" data-nivaa>Øker om ${mmss(T.nesteNivaa.om - (Date.now() - T.mottatt))}</span>`;
+  html += `</div>`;
+  if (T.satOver) html += `<div class="banner">Du er satt over – datamaskinen sjekker eller kaster for deg.<br><button class="knapp pri" style="margin-top:8px" data-a="sitin">Jeg er tilbake</button></div>`;
+  if (T.myPlace) html += `<div class="banner">Du er ute – <b>${T.myPlace}. plass</b>. Du kan se på resten.</div>`;
+  else if (minSete == null && !T.myPlace) html += `<div class="banner">Spillet var i gang da du kom. Du ser på og er med fra neste runde.</div>`;
+
+  // Setene (alle unntatt meg).
+  html += `<div class="seter">${(T.seats || []).filter(Boolean).filter((s) => s.seat !== minSete).map((s) => {
+    const p = hp(s.seat);
+    const tur = h && !h.complete && h.toActSeat === s.seat;
+    const ute = !p && s.stack === 0;
+    const status = [p?.folded ? 'kastet' : '', p?.allIn ? 'all in' : '', s.sittingOut ? 'satt over' : '', !s.connected && !s.bot ? 'borte' : ''].filter(Boolean).join(' · ');
+    const stakk = p ? p.stack : s.stack;
+    return `<div class="sete${tur ? ' tur' : ''}${p?.folded ? ' foldet' : ''}${ute ? ' ute' : ''}">
+      ${h && h.buttonSeat === s.seat ? '<span class="knappen">D</span>' : ''}${p?.bet ? `<span class="innsats">${p.bet}</span>` : ''}
+      <div class="n">${s.bot ? '🤖 ' + esc(s.name.replace(/^Ai-Bot /, '')) : esc(s.name)}</div><div class="s">${stakk}</div>
+      <div class="smaakort">${(p && !p.folded ? p.cards : []).map((k) => kort(k, 'mini')).join('')}</div>
+      <div class="st">${esc(status)}</div>
+      ${tur && T.frist ? `<div class="klokke"><div data-frist style="width:${fristAndel()}%"></div></div>` : ''}</div>`;
+  }).join('')}</div>`;
+
+  // Filtbordet.
+  const bk = h?.board || [];
+  html += `<div class="filt"><div class="pott">Pott ${h ? h.pot : 0}</div>
+    <div class="bordkort">${[0, 1, 2, 3, 4].map((i) => kort(bk[i])).join('')}</div>
+    ${utfall ? `<div class="utfall">${utfall.map((u) => `🏆 ${esc(u.navn)} vinner ${u.belop}${u.rank ? ` – ${esc(u.rank)}` : ''}`).join('<br>')}</div>` : ''}</div>`;
+
+  // Meg.
+  if (meg) {
+    const s = T.seats[minSete];
+    html += `<div class="mine${meg.folded ? ' foldet' : ''}">${meg.cards.map((k) => kort(k, 'stor')).join('')}</div>`;
+    html += `<div class="minhand gull">${meg.folded ? '<span class="dempet">Du har kastet</span>' : esc(T.minHand || '')}</div>`;
+    html += `<p class="midt" style="margin:4px 0">${h && h.buttonSeat === minSete ? '<span class="merke">Knappen</span> ' : ''}Stakk: <b>${meg.stack}</b>${meg.bet ? ` · Innsats: <b>${meg.bet}</b>` : ''}</p>`;
+    const l = h.legal;
+    if (l && !h.complete && h.toActSeat === minSete) {
+      if (lokalt.tur !== `${h.handId}-${h.street}-${h.currentBet}-${h.pot}`) { lokalt.tur = `${h.handId}-${h.street}-${h.currentBet}-${h.pot}`; vibrer([60, 40, 60]); }
+      html += `<div class="minhand">Din tur!</div>${T.frist ? `<div class="glass"><div data-frist style="width:${fristAndel()}%"></div></div>` : ''}`;
+      handlingsknapper(h, l, meg);
+    } else if (h && !h.complete && !meg.folded) {
+      html += `<p class="midt dempet">${esc(navnPaaSete(h.toActSeat))} ${T.seats[h.toActSeat]?.bot ? 'tenker' : 'sin tur'} …</p>`;
+    }
+  } else if (T.seats?.[minSete]) {
+    html += `<p class="midt dempet">Venter på neste hånd …</p>`;
+  }
+
+  html += `<div class="boks logg">${logg.length ? logg.map((x) => `<div>${esc(x)}</div>`).join('') : '<div>Kortene deles ut …</div>'}</div>`;
+  html += `<div class="rad" style="margin-top:6px">
+    ${minSete != null && !T.satOver && !T.myPlace ? '<button class="knapp liten-knapp" data-a="sitout">Sitt over</button>' : ''}
+    ${bord.meg?.vert ? '<button class="knapp liten-knapp rod" data-a="avslutt">Avslutt spillet</button>' : ''}</div>`;
+  return html;
+}
+
+function fristAndel() {
+  if (!T?.frist) return 0;
+  const lengde = T.fristLengde || 1;
+  return Math.max(0, Math.min(100, ((T.frist - naa()) / lengde) * 100));
+}
+
+function raske(h, l) {
+  const klem = (v) => Math.max(l.minRaiseTo, Math.min(l.maxRaiseTo, Math.round(v)));
+  const pott = h.pot + l.toCall;
+  return [['Min', l.minRaiseTo], ['½ pott', klem(h.currentBet + pott / 2)], ['Pott', klem(h.currentBet + pott)], ['Alt', l.maxRaiseTo]];
+}
+const hoyneTekst = (l, til) => (til >= l.maxRaiseTo ? `All in ${til}` : `${l.raiseKind === 'bet' ? 'By' : 'Høyn til'} ${til}`);
+
+function handlingsknapper(h, l, meg) {
+  let k = '';
+  if (l.canRaise) {
+    const n = `${h.handId}-${h.street}-${h.currentBet}`;
+    if (lokalt.hoyneNokkel !== n || lokalt.hoyne == null) { lokalt.hoyneNokkel = n; lokalt.hoyne = l.minRaiseTo; }
+    lokalt.hoyne = Math.max(l.minRaiseTo, Math.min(l.maxRaiseTo, lokalt.hoyne));
+    k += `<div class="hoyne"><input type="range" id="hoyne" min="${l.minRaiseTo}" max="${l.maxRaiseTo}" step="1" value="${lokalt.hoyne}">
+      <div class="raske">${raske(h, l).map(([t, v]) => `<button type="button" data-a="hoyneSett" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  }
+  const syn = l.canCheck ? 'Sjekk' : l.toCall >= meg.stack ? `All in ${l.toCall}` : `Syn ${l.toCall}`;
+  k += `<div class="handlinger"><button class="knapp rod" data-a="handling" data-v="fold">Kast</button>
+    <button class="knapp" data-a="handling" data-v="${l.canCheck ? 'check' : 'call'}">${syn}</button>
+    ${l.canRaise ? `<button class="knapp pri" data-a="handling" data-v="raise" id="hoyneKnapp">${hoyneTekst(l, lokalt.hoyne)}</button>` : ''}</div>`;
+  bunn(k);
+}
+
+function bunn(html) {
+  const b = document.createElement('div');
+  b.className = 'bunn';
+  b.innerHTML = `<div>${html}</div>`;
+  document.body.appendChild(b);
+}
+
+// ---------- Hendelser fra bordet → logg ----------
+function hendelser(evs) {
+  for (const e of evs) {
+    switch (e.type) {
+      case 'hand.start': utfall = null; break;
+      case 'level':
+        if (lokalt.sistNivaa != null && lokalt.sistNivaa !== e.index) leggILogg(`Blindene øker til ${e.sb}/${e.bb}${e.ante ? ` (ante ${e.ante})` : ''}`);
+        lokalt.sistNivaa = e.index;
+        break;
+      case 'action.applied':
+        leggILogg(`${navnPaaSete(e.seat)} ${ORD[e.action] || e.action}${['call', 'bet', 'raise'].includes(e.action) && e.amount ? ' ' + e.amount : ''}`);
+        break;
+      case 'board':
+        leggILogg(`${{ flop: 'Floppen', turn: 'Turn', river: 'River' }[e.street] || ''}: ${(e.cards || []).map(kortTekst).join(' ')}`);
+        break;
+      case 'showdown':
+        for (const x of e.hands || []) leggILogg(`${navnPaaSete(x.seat)} viser ${(x.cards || []).map(kortTekst).join(' ')} – ${x.rank}`);
+        break;
+      case 'pots.awarded': {
+        const ranks = {};
+        const sd = evs.find((x) => x.type === 'showdown');
+        for (const x of sd?.hands || []) ranks[x.seat] = x.rank;
+        utfall = Object.entries(e.payouts || {}).map(([seat, belop]) => ({ navn: navnPaaSete(Number(seat)), belop, rank: ranks[seat] }));
+        for (const u of utfall) leggILogg(`${u.navn} vinner ${u.belop}`);
+        if (utfall.some((u) => T && navnPaaSete(T.mySeat) === u.navn)) vibrer([40, 30, 40, 30, 120]);
+        break;
+      }
+      case 'tournament.result': break;
+    }
+  }
+}
+
+// ---------- Tilkobling ----------
+function koble() {
+  if (!nokkel) return;
+  stoppet = false;
+  try { ws?.close(); } catch {}
+  $('#status').textContent = 'kobler til …';
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/venn/ws?nokkel=${encodeURIComponent(nokkel)}`);
+  ws.onopen = () => { forsok = 0; $('#status').textContent = ''; };
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    switch (m.type) {
+      case 'bord': {
+        const forStatus = bord?.status;
+        bord = m.bord;
+        if (bord.status !== 'spill') { T = null; logg.length = 0; utfall = null; lokalt.sistNivaa = null; }
+        if (bord.status === 'spill' && forStatus !== 'spill') { vibrer([80, 40, 80]); holdVaaken(); }
+        break;
+      }
+      case 'table.state': {
+        const s = m.state;
+        if (!s) break;
+        offset = s.naa - Date.now();
+        s.mottatt = Date.now();
+        // Lengden på fristen: husk den første vi så for denne turen.
+        const turN = s.hand ? `${s.hand.handId}-${s.hand.toActSeat}-${s.hand.street}-${s.hand.currentBet}-${s.hand.pot}` : '';
+        s.fristLengde = T && T.turN === turN && T.fristLengde ? T.fristLengde : s.frist ? s.frist - s.naa : 0;
+        s.turN = turN;
+        T = s;
+        break;
+      }
+      case 'events': hendelser(m.events || []); return; // tilstanden kommer rett etter
+      case 'error': toast(m.message || 'Feil'); break;
+      case 'sitout': if (m.reason === 'timeout') toast('Tiden gikk ut. Du er satt over til du trykker «Jeg er tilbake».'); break;
+      case 'eliminated': vibrer([300]); break;
+      case 'ukjent':
+      case 'fjernet':
+        stoppet = true;
+        skriv('venn:' + kode, null);
+        nokkel = null; bord = null; T = null;
+        feil = m.message || '';
+        hentInfo();
+        return;
+      default: return;
+    }
+    tegn();
+  };
+  ws.onclose = () => {
+    if (stoppet || !nokkel) return;
+    $('#status').textContent = 'frakoblet – prøver igjen …';
+    const vent = Math.min(10_000, 800 * 2 ** forsok++);
+    setTimeout(() => { if (!stoppet && (!ws || ws.readyState > 1)) koble(); }, vent);
+  };
+}
+
+async function hentInfo() {
+  const r = await api('GET', `/venn/bord/${kode}`);
+  info = r.feil ? { feil: r.feil } : r;
+  tegn();
+}
+
+// Klokkene renner mellom meldingene.
+setInterval(() => {
+  if (!T) return;
+  document.querySelectorAll('[data-frist]').forEach((d) => { d.style.width = fristAndel() + '%'; });
+  const n = document.querySelector('[data-nivaa]');
+  if (n && T.nesteNivaa) n.textContent = `Øker om ${mmss(T.nesteNivaa.om - (Date.now() - T.mottatt))}`;
+}, 500);
+
+// ---------- Brukerens handlinger ----------
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'startAlder') lokalt.startAlder = e.target.checked;
+  if (e.target.id === 'alder16') lokalt.skjema.alder16 = e.target.checked;
+});
+// Det som er skrevet i skjemaet, overlever at siden tegnes på nytt (f.eks. når et valg trykkes).
+document.addEventListener('input', (e) => { if (['vertNavn', 'bordNavn', 'navn'].includes(e.target.id)) lokalt.skjema[e.target.id] = e.target.value; });
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'hoyne') return;
+  lokalt.hoyne = Number(e.target.value);
+  const k = $('#hoyneKnapp'), l = T?.hand?.legal;
+  if (k && l) k.textContent = hoyneTekst(l, lokalt.hoyne);
+});
+
+document.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (e.target.id === 'lag') {
+    const v = lokalt.lagValg;
+    const vertNavn = $('#vertNavn').value.trim();
+    skriv('venn-navn', vertNavn);
+    if (!$('#alder16').checked) { feil = 'Kryss av for at alle er 16 år eller eldre.'; tegn(); return; }
+    const r = await api('POST', '/venn/bord', { vertNavn, bordNavn: $('#bordNavn').value.trim(), ...v, alder16: true });
+    if (r.feil) { feil = r.feil; tegn(); return; }
+    feil = '';
+    skriv('venn:' + r.kode, r.nokkel);
+    history.pushState(null, '', `/v/${r.kode}`);
+    kode = r.kode; nokkel = r.nokkel;
+    tegn(); koble();
+  } else if (e.target.id === 'bliMed') {
+    const navn = $('#navn').value.trim();
+    skriv('venn-navn', navn);
+    if (!$('#alder16').checked) { feil = 'Kryss av for at du er 16 år eller eldre.'; tegn(); return; }
+    const r = await api('POST', `/venn/bord/${kode}/bli-med`, { navn, alder16: true });
+    if (r.feil) { feil = r.feil; tegn(); return; }
+    feil = '';
+    skriv('venn:' + kode, r.nokkel);
+    nokkel = r.nokkel;
+    tegn(); koble();
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  switch (d.a) {
+    case 'valg':
+      if (!kode) { lokalt.lagValg[d.felt] = d.felt === 'tempo' ? d.v : Number(d.v); tegn(); }
+      else send({ type: 'innstillinger', ...bord.innstillinger, [d.felt]: d.felt === 'tempo' ? d.v : Number(d.v) });
+      return;
+    case 'del':
+      try { await navigator.share({ title: bord.navn, text: `Bli med på poker: ${bord.navn}`, url: delLenke() }); } catch {}
+      return;
+    case 'kopier':
+      try { await navigator.clipboard.writeText(delLenke()); toast('Lenken er kopiert.'); } catch { toast('Merk lenken og kopier den.'); }
+      return;
+    case 'bot': return send({ type: 'leggTilBot' });
+    case 'fjern': if (confirm('Ta denne spilleren ut av bordet?')) send({ type: 'fjern', nr: Number(d.nr) }); return;
+    case 'start':
+      if (!$('#startAlder')?.checked) { toast('Kryss av for at alle er 16 år eller eldre.'); return; }
+      return send({ type: 'start', alder16: true });
+    case 'forlat':
+      if (confirm('Forlate bordet?')) send({ type: 'forlat' });
+      return;
+    case 'sitout': return send({ type: 'sitout' });
+    case 'sitin': return send({ type: 'sitin' });
+    case 'avslutt':
+      if (confirm('Avslutte spillet nå? Plasseringen regnes etter stakken.')) send({ type: 'avslutt' });
+      return;
+    case 'nyRunde': return send({ type: 'nyRunde' });
+    case 'hoyneSett': {
+      lokalt.hoyne = Number(d.v);
+      const r = $('#hoyne'); if (r) r.value = d.v;
+      const k = $('#hoyneKnapp'), l = T?.hand?.legal;
+      if (k && l) k.textContent = hoyneTekst(l, lokalt.hoyne);
+      return;
+    }
+    case 'handling': {
+      const l = T?.hand?.legal || {};
+      let type = d.v, amount;
+      if (type === 'fold' && l.canCheck && !confirm('Du kan sjekke gratis. Vil du kaste likevel?')) return;
+      if (type === 'raise') {
+        amount = lokalt.hoyne;
+        if (amount >= l.maxRaiseTo) { type = 'allin'; amount = undefined; }
+      }
+      document.querySelectorAll('.handlinger button').forEach((x) => { x.disabled = true; });
+      vibrer(25);
+      send({ type: 'action', action: amount != null ? { type, amount } : { type } });
+      return;
+    }
+  }
+});
+
+window.addEventListener('popstate', () => location.reload());
+
+if (kode && nokkel) { tegn(); koble(); }
+else if (kode) hentInfo();
+else tegn();
+}
+</script>
+</body>
+</html>

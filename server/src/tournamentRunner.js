@@ -21,8 +21,10 @@ export class TournamentRunner extends EventEmitter {
    * @param {number|null} [o.seasonId]
    * @param {string|null} [o.leagueId]
    * @param {string} [o.name]
+   * @param {boolean} [o.waitForDisconnected=false]  Gi frakoblede spillere full tenketid (vennebord: telefonen
+   *   kan miste tilkoblingen når skjermen slukker). Standard: frakoblede handler automatisk med en gang.
    */
-  constructor({ id, format, rated, players, store, timing, structure = STRUCTURES.sng, maxSeats = 9, handsPerLevel, seasonId = null, leagueId = null, name, now }) {
+  constructor({ id, format, rated, players, store, timing, structure = STRUCTURES.sng, maxSeats = 9, handsPerLevel, seasonId = null, leagueId = null, name, now, waitForDisconnected = false }) {
     super();
     if (rated && players.some((p) => p.bot)) throw new Error('Bots kan ikke delta i ratet spill');
     this.id = id;
@@ -34,6 +36,7 @@ export class TournamentRunner extends EventEmitter {
     this.structure = structure;
     this.seasonId = seasonId;
     this.leagueId = leagueId;
+    this.waitForDisconnected = waitForDisconnected;
     this.meta = new Map(
       players.map((p) => [p.userId, { userId: p.userId, name: p.name, bot: !!p.bot, sittingOut: false, connected: !!p.bot, timebankMs: timing.timebankMs }]),
     );
@@ -75,6 +78,7 @@ export class TournamentRunner extends EventEmitter {
     if (set.size) return;
     this.subs.delete(userId);
     this.meta.get(userId).connected = false;
+    if (this.waitForDisconnected) return; // tenketiden løper videre som før
     const tid = this.mtt.tableOf(userId);
     const table = tid && this.mtt.tables.get(tid);
     if (table?.hand && !table.hand.complete && table.hand.toActSeat === this.mtt.players.get(userId).seat) this.scheduleTurn(tid);
@@ -202,8 +206,9 @@ export class TournamentRunner extends EventEmitter {
     const m = this.meta.get(uid);
     this.turnStartedAt.set(tableId, Date.now());
     const set = (fn, ms) => this.turnTimers.set(tableId, setTimeout(fn, ms));
+    this.emit('turn', tableId, seat);
     if (m.bot) return set(() => this.botAct(tableId, seat), this.timing.botDelayMs);
-    if (m.sittingOut || !m.connected) return set(() => this.applyAction(tableId, seat, { type: 'timeout' }, true), this.timing.sitOutActMs);
+    if (m.sittingOut || (!m.connected && !this.waitForDisconnected)) return set(() => this.applyAction(tableId, seat, { type: 'timeout' }, true), this.timing.sitOutActMs);
     const total = this.timing.turnMs + m.timebankMs;
     this.send(uid, { type: 'turn.deadline', tournamentId: this.id, tableId, seat, deadline: Date.now() + total, timebankMs: m.timebankMs });
     set(() => {

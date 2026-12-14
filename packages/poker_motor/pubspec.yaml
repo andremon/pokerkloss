@@ -1,0 +1,11 @@
+name: poker_motor
+description: PokerMotor – Dart-port av PokerKloss sin spillmotor (Texas Hold'em, side-poter, evaluator, bot). Ren Dart, ingen penger.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dev_dependencies:
+  test: ^1.25.0
+  lints: ^4.0.0

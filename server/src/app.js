@@ -13,6 +13,7 @@ import { Matchmaker, FORMATS } from './matchmaker.js';
 import { createOtpRouter } from './otp.js';
 import { createAyno } from './ayno.js';
 import { createIssuer } from './tokens.js';
+import { createVenner } from './venner.js';
 
 /** Midlertidig navn for nye SMS-brukere – telefonnummeret vises aldri. */
 function tempName() {
@@ -36,7 +37,7 @@ function shuffle(arr) {
   return a;
 }
 
-export function createPokerServer({ config, store, auth, membership, log = console, ayno = createAyno(config), issuer = createIssuer(config) }) {
+export function createPokerServer({ config, store, auth, membership, log = console, ayno = createAyno(config), issuer = createIssuer(config), vennerValg = {} }) {
   const app = express();
   app.use(express.json({ limit: '32kb' }));
   app.set('trust proxy', true); // Railway står bak proxy
@@ -220,7 +221,32 @@ export function createPokerServer({ config, store, auth, membership, log = conso
   app.get('/dev', (req, res) => res.sendFile(fileURLToPath(new URL('../public/dev.html', import.meta.url))));
   }
 
-  app.get('/health', (req, res) => res.json({ ok: true, tournaments: tournaments.size, store: store.kind }));
+  app.get('/health', (req, res) => res.json({ ok: true, tournaments: tournaments.size, vennebord: venner.bordene.size, store: store.kind }));
+
+  // ---------- Vennebord: privat bord med lenke, uten innlogging ----------
+
+  const venner = createVenner({ log, ...vennerValg });
+  const vennSide = fileURLToPath(new URL('../public/venn.html', import.meta.url));
+  const sendVennSide = (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(vennSide);
+  };
+  app.get('/', sendVennSide);
+  app.get('/venn', sendVennSide);
+  app.get('/v/:kode', sendVennSide);
+
+  app.post(
+    '/venn/bord',
+    wrap(async (req, res) => res.status(201).json(venner.lagBord(req.body ?? {}, req.ip))),
+  );
+  app.get(
+    '/venn/bord/:kode',
+    wrap(async (req, res) => res.json(venner.info(req.params.kode))),
+  );
+  app.post(
+    '/venn/bord/:kode/bli-med',
+    wrap(async (req, res) => res.status(201).json(venner.bliMed(req.params.kode, req.body ?? {}))),
+  );
 
   app.get(
     '/poker/me',
@@ -527,9 +553,23 @@ export function createPokerServer({ config, store, auth, membership, log = conso
 
   const server = http.createServer(app);
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
+  const wssVenn = new WebSocketServer({ noServer: true, maxPayload: 8 * 1024 });
+
+  wssVenn.on('connection', (ws, req, nokkel) => {
+    ws.sendJson = (msg) => {
+      if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+    };
+    ws.isAlive = true;
+    ws.on('pong', () => (ws.isAlive = true));
+    venner.koble(ws, nokkel);
+  });
 
   server.on('upgrade', async (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/venn/ws') {
+      const nokkel = url.searchParams.get('nokkel');
+      return wssVenn.handleUpgrade(req, socket, head, (ws) => wssVenn.emit('connection', ws, req, nokkel));
+    }
     if (url.pathname !== '/poker/ws') return socket.destroy();
     const user = await auth(url.searchParams.get('token')).catch(() => null);
     if (!user) {
@@ -605,7 +645,7 @@ export function createPokerServer({ config, store, auth, membership, log = conso
   });
 
   const heartbeat = setInterval(() => {
-    for (const ws of wss.clients) {
+    for (const ws of [...wss.clients, ...wssVenn.clients]) {
       if (!ws.isAlive) {
         ws.terminate();
         continue;
@@ -622,6 +662,7 @@ export function createPokerServer({ config, store, auth, membership, log = conso
     app,
     server,
     tournaments,
+    venner,
     matchmaker,
     membership,
     schedulerTick,
@@ -630,7 +671,8 @@ export function createPokerServer({ config, store, auth, membership, log = conso
       clearInterval(scheduler);
       matchmaker.stop();
       for (const t of tournaments.values()) t.stop();
-      for (const ws of wss.clients) ws.terminate();
+      venner.close();
+      for (const ws of [...wss.clients, ...wssVenn.clients]) ws.terminate();
       await new Promise((r) => server.close(r));
     },
   };

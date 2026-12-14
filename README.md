@@ -10,6 +10,8 @@ Gratis Texas Hold'em for A5 Arena. Ingen penger, ingen kjøp. Det eneste som st�
 | `packages/poker-rating` | OpenSkill-rating (Plackett-Luce) basert på sluttplassering. Vist rating starter på 1000. |
 | `server` | Node/Express + WebSocket. Treningsbord mot bots, ratet kø (heads-up, SNG 6, SNG 9), planlagte klubbturneringer over flere bord, ligaer, sesonger, toppliste, håndhistorikk, Postgres- eller minnelager. |
 | `server/public/dev.html` | Enkel nettleserklient for testing (bare i dev-modus, på `/dev`). Flutter-appen kommer i neste fase. |
+| `server/src/venner.js` + `server/public/venn.html` | **Vennebord**: privat bord med lenke for venner og familie, bare med telefonen. Ingen innlogging, ingen rating, ingen lagring. |
+| `packages/poker_motor` | Dart-port av spillmotoren (brukes av Spillpakken). Ikke med i npm-workspacet. |
 
 ## Kom i gang (Windows / PowerShell)
 
@@ -41,6 +43,21 @@ cd ..\poker-rating;       npm test
 cd ..\..\server;          npm test   # integrasjon over ekte WebSocket, inkl. en hel klubbkveld med 11 spillere på 3 bord
 $env:PG_TEST_URL="postgres://postgres@localhost:5432/poker_test"; npm test   # også Postgres-lageret
 ```
+
+## Vennebord (poker med venner, bare telefon)
+
+Åpne serverens adresse (f.eks. `https://pokerkloss-production.up.railway.app/`) på telefonen:
+
+1. **Lag bord**: ditt navn, sjetonger (1 000 / 1 500 / 3 000), hvor fort blindene øker (5 / 10 / 15 min), tenketid (20 / 30 / 60 s), og kryss av for at alle er 16 år eller eldre.
+2. **Del lenken** (`/v/KODE`) – på SMS, Messenger eller hva som helst. De andre skriver et kallenavn, bekrefter 16+, og er med. Ingen app, ingen innlogging.
+3. Verten kan legge til datamaskinspillere, ta ut spillere og endre innstillingene. **Start** når alle er der (2–10).
+4. Hver telefon viser bordet (felleskort, pott, de andres stakker og innsatser, hvem som har tur), egne kort stort og knappene Kast / Sjekk / Syn / Høyn (glidebryter og ½ pott, pott, alt).
+5. Lar noen tenketiden gå ut, blir de satt over (datamaskinen sjekker eller kaster) til de trykker «Jeg er tilbake». Mister telefonen nettet, får den full tenketid og kobler seg til igjen av seg selv.
+6. Verten kan avslutte når som helst (plassering etter stakk), og starte **ny runde** ved samme bord. De som kom midt i, ser på og er med fra neste runde.
+
+Serveren er banken: kortene stokkes og deles på serveren, og hver telefon får bare sine egne kort. Hver deltaker har en hemmelig nøkkel på egen telefon; de andre ser bare et nummer. Ingenting lagres – bordet slettes etter 30 minutter uten tilkoblede telefoner (eller 3 timer uten aktivitet).
+
+Vennebord trenger ingen av innloggingsnøklene. Serveren kan kjøres med bare `PORT` (og uten database).
 
 ## Regler som er bygd inn
 

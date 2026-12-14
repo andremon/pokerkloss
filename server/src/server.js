@@ -33,7 +33,8 @@ poker.server.listen(config.port, () => {
   const smsTxt = config.arenaPrivateKey ? (config.ayno.baseUrl && config.ayno.apiKey ? `på (${config.ayno.baseUrl})` : 'nøkkel OK, men AYNO_* mangler') : 'av (ARENA_JWT_PRIVATE_KEY mangler)';
   console.log(`  SMS-innlogging: ${smsTxt}`);
   console.log(`  ratet spill: ${config.requireMembership ? `krever medlemskap (${config.medlemArenaUrl ?? 'MEDLEMARENA_URL mangler!'})` : 'alle innloggede som har bekreftet 18 år'} · admin: ${config.adminIds.length ? config.adminIds.join(', ') : 'ingen'}`);
-  if (auth.mode === 'none' && !config.devAuth) console.warn('  ADVARSEL: ingen kan logge inn. Sett ARENA_JWT_PUBLIC_KEY eller AUTHARENA_JWKS_URL.');
+  console.log(`  vennebord: på (åpne / i nettleseren) – uten innlogging`);
+  if (auth.mode === 'none' && !config.devAuth) console.warn('  ADVARSEL: ingen kan logge inn i ratet spill. Sett ARENA_JWT_PUBLIC_KEY eller AUTHARENA_JWKS_URL. (Vennebord virker uten.)');
 });
 
 const shutdown = async () => {
